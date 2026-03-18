@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c566f" />
+  <title>PWA Clínicas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <img src="logo.png" alt="Clínica Integrada Gêmina Jovino" class="brand-logo" />
+      <div>
+        <h1>PWA Clínicas</h1>
+        <p class="subtitle">Controle financeiro por clínica</p>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="view active">
+        <div class="hero-card">
+          <img src="logo.png" alt="Logo da Clínica Integrada Gêmina Jovino" class="hero-logo" />
+          <h2>Menu Principal</h2>
+          <p>Sistema financeiro simples, rápido e pronto para GitHub Pages.</p>
+        </div>
+
+        <div class="menu-grid">
+          <button class="menu-card" data-go="clinicasView">
+            <span class="emoji">🏥</span>
+            <strong>Clínicas</strong>
+            <small>Cadastrar e editar</small>
+          </button>
+          <button class="menu-card" data-go="lancamentosView">
+            <span class="emoji">💸</span>
+            <strong>Lançamentos</strong>
+            <small>Entrada e saída</small>
+          </button>
+          <button class="menu-card" data-go="relatoriosView">
+            <span class="emoji">📊</span>
+            <strong>Relatórios</strong>
+            <small>Dia atual e anteriores</small>
+          </button>
+          <button class="menu-card" data-go="backupView">
+            <span class="emoji">📦</span>
+            <strong>Backup</strong>
+            <small>Exportar e importar</small>
+          </button>
+        </div>
+
+        <div class="stats-grid" id="homeSummary"></div>
+      </section>
+
+      <section id="clinicasView" class="view">
+        <div class="section-header">
+          <h2>Clínicas</h2>
+          <button class="ghost-btn" data-go="homeView">← Voltar</button>
+        </div>
+
+        <form id="clinicForm" class="card form-card">
+          <input type="hidden" id="clinicId" />
+          <label>
+            Nome da clínica
+            <input type="text" id="clinicName" placeholder="Ex.: North Odonto Bela Cruz" required />
+          </label>
+          <label>
+            Observação (opcional)
+            <input type="text" id="clinicNote" placeholder="Cidade, referência ou observação" />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="primary-btn">Salvar clínica</button>
+            <button type="button" id="clinicCancelBtn" class="secondary-btn hidden">Cancelar edição</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>Clínicas cadastradas</h3>
+          <div id="clinicList" class="list-stack empty-state">Nenhuma clínica cadastrada.</div>
+        </div>
+      </section>
+
+      <section id="lancamentosView" class="view">
+        <div class="section-header">
+          <h2>Lançamentos</h2>
+          <button class="ghost-btn" data-go="homeView">← Voltar</button>
+        </div>
+
+        <form id="entryForm" class="card form-card">
+          <label>
+            Clínica
+            <select id="entryClinic" required></select>
+          </label>
+          <label>
+            Tipo
+            <div class="segmented">
+              <label><input type="radio" name="entryType" value="entrada" checked /> Entrada</label>
+              <label><input type="radio" name="entryType" value="saida" /> Saída</label>
+            </div>
+          </label>
+          <div class="two-col">
+            <label>
+              Valor
+              <input type="number" id="entryValue" step="0.01" min="0" placeholder="0,00" required />
+            </label>
+            <label>
+              Data
+              <input type="date" id="entryDate" required />
+            </label>
+          </div>
+          <label>
+            Descrição (opcional)
+            <input type="text" id="entryDescription" placeholder="Ex.: recebimento, aluguel, material" />
+          </label>
+          <button type="submit" class="primary-btn">Confirmar lançamento</button>
+        </form>
+
+        <div class="card">
+          <div class="section-header compact">
+            <h3>Lançamentos do dia</h3>
+            <button id="refreshTodayEntries" class="secondary-btn">Atualizar</button>
+          </div>
+          <div id="todayEntriesList" class="list-stack empty-state">Nenhum lançamento hoje.</div>
+        </div>
+      </section>
+
+      <section id="relatoriosView" class="view">
+        <div class="section-header">
+          <h2>Relatórios</h2>
+          <button class="ghost-btn" data-go="homeView">← Voltar</button>
+        </div>
+
+        <div class="card form-card">
+          <div class="two-col report-top-controls">
+            <label>
+              Data do relatório
+              <input type="date" id="reportDate" required />
+            </label>
+            <div class="button-col">
+              <button id="generateReportBtn" class="primary-btn">Gerar relatório</button>
+              <button id="shareImageBtn" class="secondary-btn">Compartilhar relatório em imagem</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="reportContainer" class="report-screen"></div>
+      </section>
+
+      <section id="backupView" class="view">
+        <div class="section-header">
+          <h2>Backup</h2>
+          <button class="ghost-btn" data-go="homeView">← Voltar</button>
+        </div>
+
+        <div class="card backup-grid">
+          <button id="exportBtn" class="primary-btn">Exportar backup</button>
+          <label class="upload-btn secondary-btn">
+            Importar backup
+            <input type="file" id="importFile" accept="application/json" hidden />
+          </label>
+        </div>
+
+        <div class="card">
+          <h3>O que vai no backup</h3>
+          <ul class="simple-list">
+            <li>Clínicas cadastradas</li>
+            <li>Lançamentos financeiros</li>
+            <li>Data de exportação</li>
+          </ul>
+          <p class="muted">Importar um backup substitui todos os dados atuais do aplicativo.</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
